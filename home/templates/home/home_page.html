@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block body_class %}template-homepage{% endblock %}
+
+{% block content %}
+  <section class="text-center mb-10">
+    <h1 class="text-4xl font-extrabold text-purple-800 mb-3">{{ page.title }}</h1>
+    {% if page.hero_text %}
+      <p class="text-lg text-gray-600">{{ page.hero_text }}</p>
+    {% endif %}
+    {% if page.hero_cta_link %}
+      <a href="{% pageurl page.hero_cta_link %}" class="mt-4 inline-block bg-purple-700 text-white px-5 py-2 rounded-lg hover:bg-purple-800 transition">
+        {% firstof page.hero_cta page.hero_cta_link.title %}
+      </a>
+    {% endif %}
+  </section>
+
+  {% if page.image %}
+    <div class="max-w-4xl mx-auto mb-10">
+      {% image page.image fill-800x400 class="rounded-lg shadow-lg" %}
+    </div>
+  {% endif %}
+
+  <article class="prose lg:prose-xl mx-auto text-left">
+    {{ page.body|richtext }}
+  </article>
+{% endblock %}

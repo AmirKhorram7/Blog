@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailimages_tags %}
+
+{% block body_class %}template-blogindex{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-10">
+
+    {% if request.GET.tag %}
+        <h2 class="text-2xl font-semibold mb-6">Posts tagged: "{{ request.GET.tag }}"</h2>
+    {% else %}
+        <h1 class="text-3xl font-bold mb-8">Our Blog</h1>
+    {% endif %}
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for blogpage in blogpages %}
+            <div class="bg-white rounded-2xl shadow-md hover:shadow-lg transition-transform transform hover:-translate-y-1 overflow-hidden">
+
+                <!-- First Image using main_image() -->
+                {% if blogpage.main_image %}
+                    <a href="{% pageurl blogpage %}">
+                        {% image blogpage.main_image fill-400x250 alt=blogpage.title class="w-full h-48 object-cover" %}
+                    </a>
+                {% else %}
+                    <div class="w-full h-48 bg-gray-200 flex items-center justify-center text-gray-500">
+                        No image
+                    </div>
+                {% endif %}
+
+                <div class="p-6">
+                    <!-- Author -->
+                    {% with authors=blogpage.authors.all %}
+                        {% if authors %}
+                            <div class="flex items-center mb-4">
+                                {% for author in authors %}
+                                    {% if author.author_image %}
+                                        {% image author.author_image fill-40x40 class="w-10 h-10 rounded-full mr-2" %}
+                                    {% endif %}
+                                    <span class="text-gray-700 text-sm mr-4">{{ author.name }}</span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+
+                    <!-- Post Title -->
+                    <h2 class="text-xl font-bold mb-2">
+                        <a href="{% pageurl blogpage %}" class="hover:text-purple-700">{{ blogpage.title }}</a>
+                    </h2>
+
+                    <!-- Post Meta -->
+                    <p class="text-gray-500 text-xs mb-4">Published: {{ blogpage.latest_revision_created_at|date:"M d, Y" }}</p>
+
+                    <!-- Post Intro -->
+                    <p class="text-gray-700 text-sm mb-4">{{ blogpage.intro|truncatewords:20 }}</p>
+
+                    <!-- Tags -->
+                    {% if blogpage.tags.all %}
+                        <div class="flex gap-1 flex-wrap mb-4">
+                            {% for tag in blogpage.tags.all %}
+                                <a href="{% slugurl 'tags' %}?tag={{ tag }}" class="bg-gray-200 text-gray-800 text-xs px-2 py-1 rounded-full hover:bg-purple-100">{{ tag }}</a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
+                    <!-- Read More -->
+                    <a href="{% pageurl blogpage %}" class="btn inline-block bg-purple-700 text-white px-4 py-2 rounded-lg hover:bg-purple-800 transition">Read More</a>
+                </div>
+
+            </div>
+        {% empty %}
+            <p class="text-gray-700 text-lg col-span-full">No posts found.</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}
